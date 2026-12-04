@@ -1,0 +1,48 @@
+# 1. Display Help Menu
+HELP
+
+# 2. Baseline queries BEFORE creating any indexes (Full Table Scan + timing)
+FIND artists = "The Weeknd"
+RANGE streams_millions 4500 6000
+TOP 5 streams_millions HIGH
+
+# 3. Create 3 simultaneous indexes (Hash on genre, AVL on streams_millions, AVL on release_year)
+CREATE_INDEX HASH genre
+CREATE_INDEX AVL streams_millions
+CREATE_INDEX AVL release_year
+
+# 4. Inspect active indexes (bucket stats, load factor, AVL node count & height)
+INDEXES
+
+# 5. Re-run queries WITH indexes (Hash & AVL index routing + timing comparison)
+FIND genre = "Synth-pop"
+RANGE streams_millions 4500 6000
+TOP 5 release_year LOW
+
+# 6. Min, Max, and Sorted queries using AVL index
+MIN release_year
+MAX streams_millions
+TOP 5 streams_millions HIGH
+
+# 7. Compound AND query combining two fields
+AND genre = "Pop" release_year >= 2021
+
+# 8. Aggregate STATS query (count and average)
+STATS streams_millions WHERE genre = "Hip-Hop"
+
+# 9. Record Management (Add, Verify in Index, Update, Verify Update, Delete)
+ADD 301 "Espresso Remix" "Sabrina Carpenter" "Synth-pop" 2025 "~1" 5900.000
+FIND genre = "Synth-pop"
+UPDATE 301 streams_millions 6000.000
+MAX streams_millions
+DELETE 301
+FIND id = 301
+
+# 10. Drop an index and verify fallback to Full Table Scan
+DROP_INDEX HASH genre
+FIND genre = "Synth-pop"
+
+# 11. Invalid commands test (clear errors without crashing)
+FIND unknown_field = "Test"
+RANGE song_title 1 10
+INVALID_COMMAND hello world
